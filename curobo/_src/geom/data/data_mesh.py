@@ -319,9 +319,7 @@ class MeshData:
             pose_list.append(mesh.pose)
             id_list[i] = mesh_data.mesh_id
             name_list.append(mesh_data.name)
-            # Compute bounding box dimensions from mesh bounds
-            lower, upper = mesh_data.get_bounds()
-            dims_list[i] = upper - lower
+            dims_list[i] = self._compute_mesh_dims(mesh_data)
 
         pose_buffer = Pose.from_batch_list(pose_list, self.device_cfg)
         inv_pose_buffer = pose_buffer.inverse()
@@ -355,9 +353,7 @@ class MeshData:
         w_obj_pose = Pose.from_list(mesh.pose, self.device_cfg)
         obj_w_pose = w_obj_pose.inverse()
 
-        # Compute bounding box dimensions from mesh bounds
-        lower, upper = mesh_data.get_bounds()
-        mesh_dims = upper - lower
+        mesh_dims = self._compute_mesh_dims(mesh_data)
 
         self.mesh_ids[env_idx, current_count] = mesh_data.mesh_id
         self.dims[env_idx, current_count, :3] = mesh_dims
@@ -473,6 +469,12 @@ class MeshData:
     def get_cached_mesh_names(self) -> List[str]:
         """Get the names of all meshes loaded in the Warp cache."""
         return list(self.wp_cache.keys())
+
+    @staticmethod
+    def _compute_mesh_dims(mesh_data: WarpMeshCache) -> torch.Tensor:
+        \"\"\"Compute axis-aligned bounding box dimensions from cached mesh bounds.\"\"\"
+        lower, upper = mesh_data.get_bounds()
+        return upper - lower
 
     def clear(self, env_idx: Optional[int] = None, clear_warp_cache: bool = False) -> None:
         """Clear meshes from one or all environments.
