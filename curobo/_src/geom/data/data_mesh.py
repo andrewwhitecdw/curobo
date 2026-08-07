@@ -632,6 +632,7 @@ def compute_local_sdf(
     obs_set.dims[flat_idx,1],
     obs_set.dims[flat_idx,2])
     max_distance = wp.length(bounding_box_size) * 0.5
+    max_distance = wp.max(max_distance, obs_set.max_dist)
 
     # Query mesh for closest point
     result = wp.mesh_query_point(mesh_id, local_pt, max_distance)
