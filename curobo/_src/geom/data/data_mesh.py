@@ -408,6 +408,7 @@ class MeshData:
         obj_w_pose: Optional[Pose] = None,
         env_idx: int = 0,
         mesh_idx: Optional[int] = None,
+        dims: Optional[Tuple[float, float, float]] = None,
     ) -> None:
         """Update or add a mesh using a Warp mesh ID directly.
 
@@ -420,6 +421,7 @@ class MeshData:
             obj_w_pose: Inverse pose. Used if w_obj_pose is None.
             env_idx: Environment index.
             mesh_idx: Index to update. If None, uses name lookup or adds new.
+            dims: Bounding-box dimensions [x, y, z]. Required when adding a new mesh.
         """
         if w_obj_pose is None and obj_w_pose is None:
             log_and_raise("Either w_obj_pose or obj_w_pose must be provided")
@@ -435,6 +437,13 @@ class MeshData:
                 if mesh_idx >= self.max_n:
                     log_and_raise("Cannot add mesh, cache is full")
                 self.count[env_idx] = mesh_idx + 1
+                if dims is None:
+                    log_and_raise('dims must be provided when adding a new mesh from a Warp mesh ID')
+
+        if dims is not None:
+            self.dims[env_idx, mesh_idx, :3] = torch.as_tensor(
+                dims, dtype=self.device_cfg.dtype, device=self.device_cfg.device
+            )
 
         self.mesh_ids[env_idx, mesh_idx] = warp_mesh_id
         self.inv_pose[env_idx, mesh_idx, :7] = obj_w_pose.get_pose_vector()
